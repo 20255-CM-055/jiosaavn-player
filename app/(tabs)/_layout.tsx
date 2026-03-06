@@ -1,65 +1,98 @@
-// template
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Tabs } from "expo-router";
 import { NativeTabs, Icon, Label } from "expo-router/unstable-native-tabs";
 import { BlurView } from "expo-blur";
-import { SymbolView } from "expo-symbols";
-import { Platform, StyleSheet, useColorScheme } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import React from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { Colors } from "@/constants/colors";
+import { MiniPlayer } from "@/components/MiniPlayer";
+import { usePlayerStore } from "@/store/playerStore";
 
-import Colors from "@/constants/colors";
+const TAB_BAR_HEIGHT = 50;
+const MINI_PLAYER_MARGIN = 10;
 
-//IMPORTANT: iOS 26 Exists, feel free to use NativeTabs for native tabs with liquid glass support.
 function NativeTabLayout() {
+  const insets = useSafeAreaInsets();
+  const hasSong = usePlayerStore((s) => s.currentIndex >= 0 && s.queue.length > 0);
+  const tabBarH = TAB_BAR_HEIGHT + (insets.bottom || 34);
+  const miniBottom = tabBarH + MINI_PLAYER_MARGIN;
+
   return (
-    <NativeTabs>
-      <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Home</Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <>
+      <NativeTabs>
+        <NativeTabs.Trigger name="index">
+          <Icon sf={{ default: "house", selected: "house.fill" }} />
+          <Label>Home</Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="queue">
+          <Icon sf={{ default: "list.bullet", selected: "list.bullet" }} />
+          <Label>Queue</Label>
+        </NativeTabs.Trigger>
+      </NativeTabs>
+      {hasSong && <MiniPlayer bottomOffset={miniBottom} />}
+    </>
   );
 }
 
 function ClassicTabLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const insets = useSafeAreaInsets();
+  const isIOS = Platform.OS === "ios";
+  const isWeb = Platform.OS === "web";
+  const hasSong = usePlayerStore((s) => s.currentIndex >= 0 && s.queue.length > 0);
+  const bottomInset = isWeb ? 34 : (insets.bottom || 0);
+  const tabBarHeight = TAB_BAR_HEIGHT + bottomInset;
+  const miniBottom = tabBarHeight + MINI_PLAYER_MARGIN;
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors.light.tint,
-        tabBarInactiveTintColor: Colors.light.tabIconDefault,
-        headerShown: true,
-        tabBarStyle: {
-          position: "absolute",
-          backgroundColor: Platform.select({
-            ios: "transparent",
-            android: isDark ? "#000" : "#fff",
-          }),
-          borderTopWidth: 0,
-          elevation: 0,
-        },
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? (
-            <BlurView
-              intensity={100}
-              tint={isDark ? "dark" : "light"}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color }) => (
-            <SymbolView name="house" tintColor={color} size={24} />
-          ),
+    <>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: Colors.accent,
+          tabBarInactiveTintColor: Colors.textTertiary,
+          tabBarStyle: {
+            position: "absolute",
+            backgroundColor: isIOS ? "transparent" : Colors.tabBar,
+            borderTopWidth: isWeb ? 1 : 0,
+            borderTopColor: Colors.border,
+            elevation: 0,
+            height: tabBarHeight,
+          },
+          tabBarBackground: () =>
+            isIOS ? (
+              <BlurView intensity={90} tint="dark" style={StyleSheet.absoluteFill} />
+            ) : isWeb ? (
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.tabBar }]} />
+            ) : null,
+          tabBarLabelStyle: {
+            fontSize: 11,
+            fontFamily: "Inter_500Medium",
+          },
         }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: "Home",
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? "home" : "home-outline"} size={22} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="queue"
+          options={{
+            title: "Queue",
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? "list" : "list-outline"} size={22} color={color} />
+            ),
+          }}
+        />
+      </Tabs>
+      {hasSong && <MiniPlayer bottomOffset={miniBottom} />}
+    </>
   );
 }
 
