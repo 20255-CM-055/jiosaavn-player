@@ -23,9 +23,11 @@ SplashScreen.preventAutoHideAsync();
 
 function RootLayoutNav() {
   const loadPersistedQueue = usePlayerStore((s) => s.loadPersistedQueue);
+  const loadLikedSongs = usePlayerStore((s) => s.loadLikedSongs);
 
   useEffect(() => {
     loadPersistedQueue();
+    loadLikedSongs();
   }, []);
 
   return (

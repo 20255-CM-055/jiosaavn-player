@@ -26,6 +26,14 @@ function NativeTabLayout() {
           <Icon sf={{ default: "house", selected: "house.fill" }} />
           <Label>Home</Label>
         </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="explore">
+          <Icon sf={{ default: "magnifyingglass", selected: "magnifyingglass" }} />
+          <Label>Explore</Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="library">
+          <Icon sf={{ default: "heart", selected: "heart.fill" }} />
+          <Label>Library</Label>
+        </NativeTabs.Trigger>
         <NativeTabs.Trigger name="queue">
           <Icon sf={{ default: "list.bullet", selected: "list.bullet" }} />
           <Label>Queue</Label>
@@ -78,6 +86,24 @@ function ClassicTabLayout() {
             title: "Home",
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? "home" : "home-outline"} size={22} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="explore"
+          options={{
+            title: "Explore",
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? "search" : "search-outline"} size={22} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="library"
+          options={{
+            title: "Library",
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? "heart" : "heart-outline"} size={22} color={color} />
             ),
           }}
         />

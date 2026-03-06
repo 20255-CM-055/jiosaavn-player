@@ -1,4 +1,12 @@
-import { Song, SearchResponse, SongDetailsResponse } from "@/types/music";
+import {
+  Song,
+  SearchResponse,
+  SongDetailsResponse,
+  ArtistResult,
+  ArtistSearchResponse,
+  AlbumResult,
+  AlbumSearchResponse,
+} from "@/types/music";
 
 const BASE_URL = "https://saavn.sumit.co";
 
@@ -8,6 +16,24 @@ export async function searchSongs(query: string): Promise<Song[]> {
   if (!res.ok) throw new Error("Failed to search songs");
   const json: SearchResponse = await res.json();
   if (!json.success) throw new Error("Search failed");
+  return json.data.results;
+}
+
+export async function searchArtists(query: string): Promise<ArtistResult[]> {
+  const url = `${BASE_URL}/api/search/artists?query=${encodeURIComponent(query)}&limit=20`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Failed to search artists");
+  const json: ArtistSearchResponse = await res.json();
+  if (!json.success) throw new Error("Artist search failed");
+  return json.data.results;
+}
+
+export async function searchAlbums(query: string): Promise<AlbumResult[]> {
+  const url = `${BASE_URL}/api/search/albums?query=${encodeURIComponent(query)}&limit=20`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Failed to search albums");
+  const json: AlbumSearchResponse = await res.json();
+  if (!json.success) throw new Error("Album search failed");
   return json.data.results;
 }
 
@@ -30,7 +56,10 @@ export async function getSongDetails(id: string): Promise<Song | null> {
   }
 }
 
-export function getBestImageUrl(song: Song, preferredQuality: "500x500" | "150x150" | "50x50" = "500x500"): string {
+export function getBestImageUrl(
+  song: { image?: Array<{ quality: string; url: string }> },
+  preferredQuality: "500x500" | "150x150" | "50x50" = "500x500"
+): string {
   if (!song.image || song.image.length === 0) return "";
   const preferred = song.image.find((img) => img.quality === preferredQuality);
   if (preferred) return preferred.url;

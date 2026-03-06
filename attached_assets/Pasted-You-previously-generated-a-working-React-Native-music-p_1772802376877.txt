@@ -1,0 +1,161 @@
+You previously generated a working React Native music player app using the JioSaavn API. The app currently supports song search and playback and has two screens: Home and Queue.
+
+Do NOT rebuild the project. Instead extend and improve the existing app so it fully satisfies the assignment requirements.
+
+CURRENT WORKING FEATURES
+
+* Song search works
+* Songs play correctly
+* Queue screen exists
+* Audio playback works
+
+Keep these working features and improve the app.
+
+REQUIRED IMPROVEMENTS
+
+1. ADD PROPER NAVIGATION
+
+Use React Navigation v6.
+
+Create a bottom tab navigator with the following tabs:
+
+Home
+Explore
+Library
+
+Player should open as a stack screen.
+
+Navigation flow:
+
+Home → play song → mini player appears
+Mini player → open Player screen
+
+2. ADD MINI PLAYER
+
+Create a persistent Mini Player component visible on all screens.
+
+Mini player should show:
+
+* song artwork
+* song title
+* play/pause button
+* next button
+
+Clicking the mini player should open the full player screen.
+
+3. ADD FULL PLAYER SCREEN
+
+Create a full screen player.
+
+The player must include:
+
+* album artwork
+* song title
+* artist name
+* progress seek bar
+* play/pause
+* next
+* previous
+* shuffle button
+* repeat button
+* like button
+
+The like button should allow saving songs.
+
+4. ADD LIKED SONGS / LIBRARY
+
+Create a Library screen.
+
+Users should be able to like a song from the player.
+
+Liked songs should be stored in AsyncStorage.
+
+Library screen should display:
+Liked Songs list
+
+Users should be able to play songs from this list.
+
+5. FIX QUEUE LOGIC
+
+Current bug:
+Deleting a song from queue deletes all songs.
+
+Fix queue logic so that:
+
+* deleting removes only the selected song
+* queue persists properly
+
+Queue should support:
+
+* remove single song
+* reorder songs
+* skip next / previous
+
+Queue should be stored using Zustand store.
+
+6. IMPROVE SEARCH SCREEN
+
+Create an Explore screen with a search bar.
+
+When searching, show tabs:
+
+Suggested
+Songs
+Artists
+Albums
+
+Each tab must show correct results from API:
+
+/api/search/songs
+/api/search/artists
+/api/search/albums
+
+7. STATE MANAGEMENT
+
+Use Zustand store to manage:
+
+currentTrack
+queue
+likedSongs
+isPlaying
+progress
+shuffle
+repeat
+
+Mini player and player screen must stay synchronized.
+
+8. UI IMPROVEMENTS
+
+Follow a dark music player design.
+
+Song cards should show:
+
+* album artwork
+* song title
+* artist name
+
+Use reusable components:
+
+SongCard
+MiniPlayer
+PlayerControls
+SeekBar
+QueueItem
+
+9. PERSISTENCE
+
+Use AsyncStorage to persist:
+
+likedSongs
+queue
+lastPlayedTrack
+
+10. IMPORTANT
+
+Do NOT remove the existing working search and playback functionality.
+
+Refactor the project by extending the existing codebase and adding these new features.
+
+OUTPUT
+
+Update all necessary files and components to implement these features.

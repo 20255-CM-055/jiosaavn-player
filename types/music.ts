@@ -55,3 +55,48 @@ export interface SongDetailsResponse {
   success: boolean;
   data: Song[];
 }
+
+export interface ArtistResult {
+  id: string;
+  name: string;
+  image: SongImage[];
+  type: string;
+  description?: string;
+  position?: number;
+  url: string;
+}
+
+export interface ArtistSearchResult {
+  total: number;
+  start: number;
+  results: ArtistResult[];
+}
+
+export interface ArtistSearchResponse {
+  success: boolean;
+  data: ArtistSearchResult;
+}
+
+export interface AlbumResult {
+  id: string;
+  name: string;
+  image: SongImage[];
+  type: string;
+  description?: string;
+  year?: string;
+  artist?: string;
+  url: string;
+  language?: string;
+  songIds?: string;
+}
+
+export interface AlbumSearchResult {
+  total: number;
+  start: number;
+  results: AlbumResult[];
+}
+
+export interface AlbumSearchResponse {
+  success: boolean;
+  data: AlbumSearchResult;
+}

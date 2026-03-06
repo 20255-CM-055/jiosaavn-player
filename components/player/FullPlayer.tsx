@@ -49,10 +49,13 @@ export function FullPlayer() {
     playPrev,
     toggleRepeat,
     toggleShuffle,
-    addToQueue,
+    toggleLike,
+    isLiked,
   } = usePlayerStore();
 
   const song = getCurrentSong();
+  const liked = song ? isLiked(song.id) : false;
+
   const translateY = useSharedValue(H);
   const opacity = useSharedValue(0);
 
@@ -109,6 +112,11 @@ export function FullPlayer() {
     toggleShuffle();
   };
 
+  const handleLike = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    toggleLike(song);
+  };
+
   return (
     <Modal visible={showFullPlayer} transparent animationType="none" statusBarTranslucent>
       <GestureHandlerRootView style={styles.gestureRoot}>
@@ -157,9 +165,18 @@ export function FullPlayer() {
             </View>
 
             <View style={styles.songInfo}>
-              <Text style={styles.songTitle} numberOfLines={2}>
-                {song.name}
-              </Text>
+              <View style={styles.songTitleRow}>
+                <Text style={styles.songTitle} numberOfLines={2}>
+                  {song.name}
+                </Text>
+                <Pressable onPress={handleLike} style={styles.likeBtn} hitSlop={12}>
+                  <Ionicons
+                    name={liked ? "heart" : "heart-outline"}
+                    size={26}
+                    color={liked ? Colors.accent : Colors.textSecondary}
+                  />
+                </Pressable>
+              </View>
               <Text style={styles.songArtist} numberOfLines={1}>
                 {song.primaryArtists}
               </Text>
@@ -272,7 +289,7 @@ const styles = StyleSheet.create({
   },
   artworkWrapper: {
     alignItems: "center",
-    marginBottom: 32,
+    marginBottom: 28,
   },
   artworkContainer: {
     borderRadius: 20,
@@ -297,11 +314,24 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     gap: 6,
   },
+  songTitleRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+  },
   songTitle: {
+    flex: 1,
     color: Colors.text,
     fontSize: 22,
     fontFamily: "Inter_700Bold",
     letterSpacing: -0.5,
+  },
+  likeBtn: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
   },
   songArtist: {
     color: Colors.textSecondary,

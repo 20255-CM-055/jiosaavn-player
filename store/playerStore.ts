@@ -5,6 +5,7 @@ import { getBestAudioUrl } from "@/lib/saavn";
 
 const QUEUE_KEY = "@saavn_queue";
 const CURRENT_INDEX_KEY = "@saavn_current_index";
+const LIKED_SONGS_KEY = "@saavn_liked_songs";
 
 export interface PlayerState {
   queue: Song[];
@@ -16,6 +17,7 @@ export interface PlayerState {
   repeat: "off" | "one" | "all";
   shuffle: boolean;
   showFullPlayer: boolean;
+  likedSongs: Song[];
 
   setQueue: (songs: Song[], startIndex?: number) => void;
   addToQueue: (song: Song) => void;
@@ -37,6 +39,10 @@ export interface PlayerState {
   persistQueue: () => Promise<void>;
   loadPersistedQueue: () => Promise<void>;
   clearQueue: () => void;
+  toggleLike: (song: Song) => void;
+  isLiked: (songId: string) => boolean;
+  loadLikedSongs: () => Promise<void>;
+  persistLikedSongs: () => Promise<void>;
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
@@ -49,6 +55,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   repeat: "off",
   shuffle: false,
   showFullPlayer: false,
+  likedSongs: [],
 
   getCurrentSong: () => {
     const { queue, currentIndex } = get();
@@ -196,5 +203,36 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     set({ queue: [], currentIndex: -1, isPlaying: false, currentTime: 0 });
     AsyncStorage.removeItem(QUEUE_KEY);
     AsyncStorage.removeItem(CURRENT_INDEX_KEY);
+  },
+
+  toggleLike: (song: Song) => {
+    const { likedSongs } = get();
+    const exists = likedSongs.some((s) => s.id === song.id);
+    const updated = exists
+      ? likedSongs.filter((s) => s.id !== song.id)
+      : [...likedSongs, song];
+    set({ likedSongs: updated });
+    get().persistLikedSongs();
+  },
+
+  isLiked: (songId: string) => {
+    return get().likedSongs.some((s) => s.id === songId);
+  },
+
+  loadLikedSongs: async () => {
+    try {
+      const json = await AsyncStorage.getItem(LIKED_SONGS_KEY);
+      if (json) {
+        const likedSongs = JSON.parse(json) as Song[];
+        set({ likedSongs });
+      }
+    } catch {}
+  },
+
+  persistLikedSongs: async () => {
+    const { likedSongs } = get();
+    try {
+      await AsyncStorage.setItem(LIKED_SONGS_KEY, JSON.stringify(likedSongs));
+    } catch {}
   },
 }));
