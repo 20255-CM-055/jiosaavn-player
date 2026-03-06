@@ -6,20 +6,18 @@ import {
   Pressable,
   Platform,
   Dimensions,
-  StatusBar,
   Modal,
 } from "react-native";
 import { Image } from "expo-image";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
   withTiming,
-  interpolate,
   runOnJS,
 } from "react-native-reanimated";
-import { GestureDetector, Gesture } from "react-native-gesture-handler";
+import { GestureDetector, Gesture, GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
@@ -72,20 +70,15 @@ export function FullPlayer() {
     transform: [{ translateY: translateY.value }],
   }));
 
-  const overlayStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }));
-
   const close = () => {
     setShowFullPlayer(false);
   };
 
-  const swipeGesture = Gesture.Pan()
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) {
-        runOnJS(close)();
-      }
-    });
+  const swipeGesture = Gesture.Pan().onEnd((e) => {
+    if (e.translationY > 80 || e.velocityY > 500) {
+      runOnJS(close)();
+    }
+  });
 
   if (!song) return null;
 
@@ -118,52 +111,52 @@ export function FullPlayer() {
 
   return (
     <Modal visible={showFullPlayer} transparent animationType="none" statusBarTranslucent>
-      <Animated.View style={[styles.overlay, overlayStyle]} pointerEvents="none" />
-      <GestureDetector gesture={swipeGesture}>
-        <Animated.View style={[styles.container, playerStyle, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
-          {Platform.OS === "ios" ? (
-            <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-          ) : null}
-          <LinearGradient
-            colors={["rgba(10,10,15,0.95)", "rgba(10,10,15,1)"]}
-            style={StyleSheet.absoluteFill}
-          />
+      <GestureHandlerRootView style={styles.gestureRoot}>
+        <Animated.View
+          style={[StyleSheet.absoluteFill, styles.overlayBg, styles.noPointer, { opacity: opacity }]}
+        />
+        <GestureDetector gesture={swipeGesture}>
+          <Animated.View
+            style={[
+              styles.container,
+              playerStyle,
+              { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 },
+            ]}
+          >
+            {Platform.OS === "ios" ? (
+              <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
+            ) : null}
+            <LinearGradient
+              colors={["rgba(10,10,15,0.95)", "rgba(10,10,15,1)"]}
+              style={StyleSheet.absoluteFill}
+            />
 
-          <View style={styles.header}>
-            <Pressable onPress={close} style={styles.closeBtn} hitSlop={12}>
-              <Ionicons name="chevron-down" size={28} color={Colors.textSecondary} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Now Playing</Text>
-            <Pressable
-              style={styles.closeBtn}
-              hitSlop={12}
-              onPress={() => {
-                if (song) addToQueue(song);
-              }}
-            >
-              <Ionicons name="list" size={22} color={Colors.textSecondary} />
-            </Pressable>
-          </View>
+            <View style={styles.header}>
+              <Pressable onPress={close} style={styles.closeBtn} hitSlop={12}>
+                <Ionicons name="chevron-down" size={28} color={Colors.textSecondary} />
+              </Pressable>
+              <Text style={styles.headerTitle}>Now Playing</Text>
+              <View style={styles.closeBtn} />
+            </View>
 
-          <View style={styles.artworkWrapper}>
-            <Animated.View style={styles.artworkContainer}>
-              {imageUrl ? (
-                <Image
-                  source={{ uri: imageUrl }}
-                  style={styles.artwork}
-                  contentFit="cover"
-                  transition={400}
-                />
-              ) : (
-                <View style={[styles.artwork, styles.artworkPlaceholder]}>
-                  <Ionicons name="musical-notes" size={80} color={Colors.textTertiary} />
-                </View>
-              )}
-            </Animated.View>
-          </View>
+            <View style={styles.artworkWrapper}>
+              <View style={styles.artworkContainer}>
+                {imageUrl ? (
+                  <Image
+                    source={{ uri: imageUrl }}
+                    style={styles.artwork}
+                    contentFit="cover"
+                    transition={400}
+                  />
+                ) : (
+                  <View style={[styles.artwork, styles.artworkPlaceholder]}>
+                    <Ionicons name="musical-notes" size={80} color={Colors.textTertiary} />
+                  </View>
+                )}
+              </View>
+            </View>
 
-          <View style={styles.songInfo}>
-            <View style={styles.songText}>
+            <View style={styles.songInfo}>
               <Text style={styles.songTitle} numberOfLines={2}>
                 {song.name}
               </Text>
@@ -171,83 +164,87 @@ export function FullPlayer() {
                 {song.primaryArtists}
               </Text>
               <Text style={styles.songAlbum} numberOfLines={1}>
-                {song.album?.name} {song.year ? `• ${song.year}` : ""}
+                {song.album?.name}
+                {song.year ? ` • ${song.year}` : ""}
               </Text>
             </View>
-          </View>
 
-          <View style={styles.seekContainer}>
-            <SeekBar
-              currentTime={currentTime}
-              duration={duration}
-              onSeek={(val) => seekTo(val)}
-            />
-          </View>
-
-          <View style={styles.mainControls}>
-            <Pressable onPress={handleShuffle} style={styles.sideBtn} hitSlop={10}>
-              <Ionicons
-                name="shuffle"
-                size={22}
-                color={shuffle ? Colors.accent : Colors.textSecondary}
+            <View style={styles.seekContainer}>
+              <SeekBar
+                currentTime={currentTime}
+                duration={duration}
+                onSeek={(val) => seekTo(val)}
               />
-            </Pressable>
+            </View>
 
-            <Pressable onPress={handlePrev} style={styles.skipBtn} hitSlop={10}>
-              <Ionicons name="play-skip-back" size={32} color={Colors.text} />
-            </Pressable>
+            <View style={styles.mainControls}>
+              <Pressable onPress={handleShuffle} style={styles.sideBtn} hitSlop={10}>
+                <Ionicons
+                  name="shuffle"
+                  size={22}
+                  color={shuffle ? Colors.accent : Colors.textSecondary}
+                />
+              </Pressable>
 
-            <Pressable onPress={handlePlayPause} style={styles.playBtn}>
-              <LinearGradient
-                colors={[Colors.accentLight, Colors.accent]}
-                style={styles.playBtnGradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-              >
-                {isLoading ? (
-                  <View style={styles.loadingPulse} />
-                ) : (
-                  <Ionicons
-                    name={isPlaying ? "pause" : "play"}
-                    size={36}
-                    color={Colors.white}
-                    style={!isPlaying ? { marginLeft: 4 } : undefined}
-                  />
-                )}
-              </LinearGradient>
-            </Pressable>
+              <Pressable onPress={handlePrev} style={styles.skipBtn} hitSlop={10}>
+                <Ionicons name="play-skip-back" size={32} color={Colors.text} />
+              </Pressable>
 
-            <Pressable onPress={handleNext} style={styles.skipBtn} hitSlop={10}>
-              <Ionicons name="play-skip-forward" size={32} color={Colors.text} />
-            </Pressable>
+              <Pressable onPress={handlePlayPause} style={styles.playBtn}>
+                <LinearGradient
+                  colors={[Colors.accentLight, Colors.accent]}
+                  style={styles.playBtnGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  {isLoading ? (
+                    <View style={styles.loadingPulse} />
+                  ) : (
+                    <Ionicons
+                      name={isPlaying ? "pause" : "play"}
+                      size={36}
+                      color={Colors.white}
+                      style={!isPlaying ? { marginLeft: 4 } : undefined}
+                    />
+                  )}
+                </LinearGradient>
+              </Pressable>
 
-            <Pressable onPress={handleRepeat} style={styles.sideBtn} hitSlop={10}>
-              <Ionicons
-                name={repeat === "one" ? "repeat-sharp" : "repeat"}
-                size={22}
-                color={repeat !== "off" ? Colors.accent : Colors.textSecondary}
-              />
-              {repeat === "one" && (
-                <Text style={styles.repeatOne}>1</Text>
-              )}
-            </Pressable>
-          </View>
+              <Pressable onPress={handleNext} style={styles.skipBtn} hitSlop={10}>
+                <Ionicons name="play-skip-forward" size={32} color={Colors.text} />
+              </Pressable>
 
-          <View style={styles.queueHint}>
-            <Text style={styles.queueHintText}>
-              {currentIndex + 1} / {queue.length}
-            </Text>
-          </View>
-        </Animated.View>
-      </GestureDetector>
+              <Pressable onPress={handleRepeat} style={styles.sideBtn} hitSlop={10}>
+                <Ionicons
+                  name={repeat === "one" ? "repeat-sharp" : "repeat"}
+                  size={22}
+                  color={repeat !== "off" ? Colors.accent : Colors.textSecondary}
+                />
+                {repeat === "one" && <Text style={styles.repeatOne}>1</Text>}
+              </Pressable>
+            </View>
+
+            <View style={styles.queueHint}>
+              <Text style={styles.queueHintText}>
+                {currentIndex + 1} / {queue.length}
+              </Text>
+            </View>
+          </Animated.View>
+        </GestureDetector>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
+  gestureRoot: {
+    flex: 1,
+  },
+  overlayBg: {
     backgroundColor: "rgba(0,0,0,0.5)",
+  },
+  noPointer: {
+    pointerEvents: "none" as const,
   },
   container: {
     flex: 1,
@@ -298,8 +295,6 @@ const styles = StyleSheet.create({
   },
   songInfo: {
     marginBottom: 20,
-  },
-  songText: {
     gap: 6,
   },
   songTitle: {

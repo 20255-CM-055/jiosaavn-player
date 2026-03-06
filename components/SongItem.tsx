@@ -121,11 +121,17 @@ function PlayingBars() {
 function AnimatedBar({ delay }: { delay: number }) {
   const height = useSharedValue(4);
   React.useEffect(() => {
+    let active = true;
     const animate = () => {
-      height.value = withSpring(Math.random() * 10 + 4, { damping: 3 });
+      if (!active) return;
+      height.value = withSpring(4 + Math.random() * 10, { damping: 3 });
       setTimeout(animate, 300 + delay);
     };
-    setTimeout(animate, delay);
+    const t = setTimeout(animate, delay);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
   }, []);
   const style = useAnimatedStyle(() => ({
     height: height.value,
